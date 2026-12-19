@@ -59,3 +59,41 @@ body {
  body { background-position: center, center, center !important; animation: none !important; }
 }
 </style>
+
+
+<style>
+#ambient-rain-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .56; mix-blend-mode: screen; }body > header, body > .container, body > main { position: relative; z-index: 1; }
+@media (prefers-reduced-motion: reduce) { #ambient-rain-canvas { display: none; } }
+</style>
+<script>
+(() => {
+ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if (reducedMotion) return;
+ const canvas = document.createElement('canvas');
+ canvas.id = 'ambient-rain-canvas';
+ canvas.setAttribute('aria-hidden', 'true');
+ document.body.prepend(canvas);
+ const ctx = canvas.getContext('2d', { alpha: true });
+ if (!ctx) { canvas.remove(); return; }
+ const rand = (min, max) => min + Math.random() * (max - min);
+ let width = 0, height = 0, scale = 1, frame = 0, last = 0, drops = [], beads = [], lights = [];
+ const seed = () => {
+  drops = Array.from({ length: Math.min(150, Math.max(35, Math.round(width * height / 12500))) }, () => ({ x: rand(0, width), y: rand(0, height), len: rand(8, 23), speed: rand(120, 240), drift: rand(-16, 10), alpha: rand(.08, .22) }));
+  beads = Array.from({ length: 14 }, () => ({ x: rand(0, width), y: rand(0, height), r: rand(2, 7), speed: rand(5, 18), alpha: rand(.08, .2) }));
+  lights = Array.from({ length: 18 }, (_, i) => ({ x: (i + .5) / 18 * width + rand(-12, 12), y: rand(height * .68, height * .96), r: rand(2, 5), hue: Math.random() > .5 ? 34 : 275, phase: rand(0, 6.28) }));
+ };
+ const resize = () => { scale = Math.min(window.devicePixelRatio || 1, 1.5); width = window.innerWidth; height = window.innerHeight; canvas.width = Math.round(width * scale); canvas.height = Math.round(height * scale); ctx.setTransform(scale, 0, 0, scale, 0, 0); seed(); };
+ const draw = (time) => {
+  const dt = Math.min((time - last) / 1000 || 0, .04); last = time; ctx.clearRect(0, 0, width, height);
+  lights.forEach((l) => { const glow = .55 + .25 * Math.sin(time * .00035 + l.phase); ctx.beginPath(); ctx.fillStyle = 'hsla(' + l.hue + ',75%,72%,' + glow * .12 + ')'; ctx.arc(l.x, l.y, l.r * glow, 0, Math.PI * 2); ctx.fill(); });
+  drops.forEach((d) => { d.x += d.drift * dt; d.y += d.speed * dt; if (d.y > height + 24) { d.y = -d.len; d.x = rand(0, width); } ctx.beginPath(); ctx.strokeStyle = 'rgba(206,220,238,' + d.alpha + ')'; ctx.lineWidth = .8; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.drift * .045, d.y + d.len); ctx.stroke(); });
+  beads.forEach((b) => { b.y += b.speed * dt; if (b.y > height + b.r * 3) { b.y = -b.r * 2; b.x = rand(0, width); } ctx.beginPath(); ctx.ellipse(b.x, b.y, b.r * .72, b.r * 1.5, -.18, 0, Math.PI * 2); ctx.fillStyle = 'rgba(209,222,239,' + b.alpha * .22 + ')'; ctx.fill(); ctx.strokeStyle = 'rgba(229,237,248,' + b.alpha + ')'; ctx.lineWidth = .7; ctx.stroke(); ctx.beginPath(); ctx.arc(b.x - b.r * .22, b.y - b.r * .36, Math.max(.6, b.r * .16), 0, Math.PI * 2); ctx.fillStyle = 'rgba(255,255,255,' + b.alpha * .8 + ')'; ctx.fill(); });
+  frame = requestAnimationFrame(draw);
+ };
+ const start = () => { if (!frame) { last = 0; frame = requestAnimationFrame(draw); } };
+ const stop = () => { cancelAnimationFrame(frame); frame = 0; };
+ resize(); start();
+ document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+ window.addEventListener('resize', resize, { passive: true });
+})();
+</script>
