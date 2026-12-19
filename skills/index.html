@@ -34,7 +34,38 @@
  };
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',reveal,{once:true}); else reveal();
 })();
-</script> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Utkarsh Shaning. All rights reserved. </div> </footer> <script>
+</script> <style>
+/* Cozy dark canvas for the portfolio pages. */
+html, html[data-theme="light"], html[data-theme="dark"] {
+ color-scheme: dark;
+ --global-bg-color: #101116;
+ --global-text-color: #ebe7e0;
+ --global-text-color-light: #bdb6ad;
+ --global-code-bg-color: #1a1b22;
+ --global-footer-bg-color: #0c0d11;
+ --global-footer-text-color: #d8d3cc;
+ --global-divider-color: rgba(255, 255, 255, .12);
+}
+body {
+ background-color: #101116 !important;
+ background-image:
+  radial-gradient(ellipse at 15% 18%, rgba(132, 87, 157, .22) 0%, transparent 46%),
+  radial-gradient(ellipse at 85% 74%, rgba(190, 127, 74, .13) 0%, transparent 42%),
+  linear-gradient(135deg, #101116 0%, #14151d 52%, #111116 100%) !important;
+ background-attachment: fixed !important;
+ color: var(--global-text-color) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+ body { background-size: 115% 115%, 130% 130%, 100% 100%; animation: cozy-background-drift 36s ease-in-out infinite alternate; }
+}
+@keyframes cozy-background-drift {
+ from { background-position: 0% 0%, 100% 100%, center; }
+ to { background-position: 18% 22%, 78% 66%, center; }
+}
+@media (prefers-reduced-motion: reduce) {
+ body { background-position: center, center, center !important; animation: none !important; }
+}
+</style> </article> </div> </div> <footer class="fixed-bottom" role="contentinfo"> <div class="container mt-0"> © Copyright 2026 Utkarsh Shaning. All rights reserved. </div> </footer> <script>
   window.alFolio = {
     compatBootstrap: false
   };
